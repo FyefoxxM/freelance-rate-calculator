@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Freelance Rate Calculator – Business Unhustled</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --purple: #7B3FF2;
+    --purple-light: #9B6FF8;
+    --purple-dark: #5A2DB8;
+    --bg: #0D0D0D;
+    --card: #161616;
+    --border: #2A2A2A;
+    --text: #F0EDE8;
+    --muted: #888;
+    --accent: #C8FF4A;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+  }
+
+  .wrapper {
+    width: 100%;
+    max-width: 560px;
+  }
+
+  .header {
+    margin-bottom: 2.5rem;
+  }
+
+  .tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--purple-light);
+    margin-bottom: 0.75rem;
+    display: block;
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 5vw, 2.6rem);
+    line-height: 1.15;
+    color: var(--text);
+    margin-bottom: 0.75rem;
+  }
+
+  .subtitle {
+    font-size: 0.9rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 2rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .field {
+    margin-bottom: 1.5rem;
+  }
+
+  .field:last-child {
+    margin-bottom: 0;
+  }
+
+  label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.6rem;
+  }
+
+  .input-row {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .input-row:focus-within {
+    border-color: var(--purple);
+  }
+
+  .currency {
+    padding: 0 1rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.9rem;
+    color: var(--muted);
+    background: transparent;
+    border-right: 1px solid var(--border);
+    height: 48px;
+    display: flex;
+    align-items: center;
+  }
+
+  input[type="number"] {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    padding: 0 1rem;
+    height: 48px;
+    font-family: 'DM Mono', monospace;
+    font-size: 1rem;
+    color: var(--text);
+    width: 100%;
+  }
+
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    opacity: 0.3;
+  }
+
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  input[type="range"] {
+    flex: 1;
+    -webkit-appearance: none;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--purple);
+    cursor: pointer;
+    transition: transform 0.15s, background 0.15s;
+  }
+
+  input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+    background: var(--purple-light);
+  }
+
+  .slider-value {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.9rem;
+    color: var(--text);
+    min-width: 60px;
+    text-align: right;
+  }
+
+  .results {
+    background: var(--card);
+    border: 1px solid var(--purple-dark);
+    border-radius: 12px;
+    padding: 2rem;
+    margin-bottom: 1.25rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .results::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--purple), var(--purple-light), var(--accent));
+  }
+
+  .results-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--purple-light);
+    margin-bottom: 1.5rem;
+  }
+
+  .result-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .result-item {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+  }
+
+  .result-label {
+    font-size: 0.72rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.4rem;
+  }
+
+  .result-value {
+    font-family: 'DM Mono', monospace;
+    font-size: 1.3rem;
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .result-item.highlight {
+    border-color: var(--purple);
+    grid-column: 1 / -1;
+  }
+
+  .result-item.highlight .result-value {
+    font-size: 2rem;
+    color: var(--accent);
+  }
+
+  .result-item.highlight .result-label {
+    color: var(--purple-light);
+  }
+
+  .note {
+    font-size: 0.78rem;
+    color: var(--muted);
+    line-height: 1.6;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .note strong {
+    color: var(--text);
+  }
+
+  .project-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 2rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .project-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .project-sub {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 1.5rem;
+  }
+
+  .project-result {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    margin-top: 1rem;
+  }
+
+  .project-result-label {
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .project-result-value {
+    font-family: 'DM Mono', monospace;
+    font-size: 1.1rem;
+    color: var(--accent);
+  }
+
+  .footer-note {
+    text-align: center;
+    font-size: 0.75rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .footer-note a {
+    color: var(--purple-light);
+    text-decoration: none;
+  }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 1.5rem 0;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .results {
+    animation: fadeIn 0.3s ease;
+  }
+</style>
+</head>
+<body>
+
+<div class="wrapper">
+
+  <div class="header">
+    <span class="tag">Business Unhustled</span>
+    <h1>What Should You Charge?</h1>
+    <p class="subtitle">Enter your local average monthly income and your preferred hours per week. The calculator does the rest.</p>
+  </div>
+
+  <div class="card">
+    <div class="field">
+      <label>Average Monthly Income in Your Area (USD)</label>
+      <div class="input-row">
+        <span class="currency">$</span>
+        <input type="number" id="avgIncome" value="2000" min="100" max="20000" step="100" oninput="calculate()">
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Hours Per Week You Want to Work</label>
+      <div class="slider-row">
+        <input type="range" id="hoursPerWeek" min="10" max="60" value="40" oninput="calculate(); updateSliderDisplay()">
+        <span class="slider-value" id="hoursDisplay">40 hrs</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="results" id="results">
+    <div class="results-title">Your Numbers</div>
+    <div class="result-grid">
+      <div class="result-item highlight">
+        <div class="result-label">Monthly Floor Target (3x local average)</div>
+        <div class="result-value" id="monthlyGoal">$6,000</div>
+      </div>
+      <div class="result-item">
+        <div class="result-label">Weekly Target</div>
+        <div class="result-value" id="weeklyGoal">$1,500</div>
+      </div>
+      <div class="result-item">
+        <div class="result-label">Your Hourly Rate</div>
+        <div class="result-value" id="hourlyRate">$37.50</div>
+      </div>
+    </div>
+    <p class="note">
+      <strong>This is your floor, not your ceiling.</strong> These numbers represent the minimum you need to make freelancing financially sustainable — accounting for taxes, dry months, and no employer benefits. Your actual rates should be higher as you build experience and a client base.
+    </p>
+  </div>
+
+  <div class="project-card">
+    <div class="project-title">Project Rate Estimator</div>
+    <div class="project-sub">Estimate how much to charge for a specific project based on your hourly rate.</div>
+
+    <div class="field">
+      <label>Estimated Hours for This Project</label>
+      <div class="input-row">
+        <input type="number" id="projectHours" value="10" min="1" max="500" step="1" oninput="calculateProject()" style="padding-left: 1rem;">
+      </div>
+    </div>
+
+    <div class="project-result">
+      <span class="project-result-label">Recommended Project Quote (includes 20% buffer)</span>
+      <span class="project-result-value" id="projectRate">$450</span>
+    </div>
+
+    <div class="divider"></div>
+
+    <p class="note">
+      The 20% buffer covers scope creep, revisions, and the time you spend on emails and calls that never make it onto a timesheet. Quote this as a flat fee, not an hourly rate. Clients prefer knowing the total upfront and it protects you from undercharging on complex projects.
+    </p>
+  </div>
+
+  <p class="footer-note">
+    Built for <a href="https://businessunhustled.substack.com" target="_blank">Business Unhustled</a> by Jason Dookeran.<br>
+    Rates are illustrative. Always verify local income data before setting your floor.
+  </p>
+
+</div>
+
+<script>
+  function calculate() {
+    const avg = parseFloat(document.getElementById('avgIncome').value) || 0;
+    const hours = parseFloat(document.getElementById('hoursPerWeek').value) || 40;
+
+    const monthly = avg * 3;
+    const weekly = monthly / 4;
+    const hourly = weekly / hours;
+
+    document.getElementById('monthlyGoal').textContent = formatCurrency(monthly);
+    document.getElementById('weeklyGoal').textContent = formatCurrency(weekly);
+    document.getElementById('hourlyRate').textContent = formatCurrency(hourly);
+
+    calculateProject();
+  }
+
+  function calculateProject() {
+    const hours = parseFloat(document.getElementById('hoursPerWeek').value) || 40;
+    const avgIncome = parseFloat(document.getElementById('avgIncome').value) || 0;
+    const projectHours = parseFloat(document.getElementById('projectHours').value) || 0;
+
+    const monthly = avgIncome * 3;
+    const weekly = monthly / 4;
+    const hourly = weekly / hours;
+    const projectRate = projectHours * hourly * 1.2;
+
+    document.getElementById('projectRate').textContent = formatCurrency(projectRate);
+  }
+
+  function updateSliderDisplay() {
+    const hours = document.getElementById('hoursPerWeek').value;
+    document.getElementById('hoursDisplay').textContent = hours + ' hrs';
+  }
+
+  function formatCurrency(value) {
+    return '$' + value.toLocaleString('en-US', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+  }
+
+  calculate();
+</script>
+
+</body>
+</html>
